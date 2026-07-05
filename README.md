@@ -1,275 +1,88 @@
-# 💳 CreditScope – AI-Powered Credit Risk Scoring System
+# CreditScope: Credit Risk Scoring System
 
-> An end-to-end machine learning application for predicting loan default risk using Gradient Boosting models (XGBoost & LightGBM) with SHAP explainability and an interactive Streamlit dashboard for financial institutions.
+Predicts loan default risk using gradient-boosted trees (XGBoost / LightGBM), with
+SHAP-based explainability so underwriters can see *why* a decision was made — not
+just the score. Includes an interactive Streamlit dashboard for risk officers.
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
-![XGBoost](https://img.shields.io/badge/XGBoost-ML-green)
-![LightGBM](https://img.shields.io/badge/LightGBM-Gradient%20Boosting-brightgreen)
-![SHAP](https://img.shields.io/badge/Explainability-SHAP-orange)
-![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-red)
-![License](https://img.shields.io/badge/License-MIT-blue)
+## Features
+- **Feature engineering** on financial ratios: debt-to-income, loan-to-income,
+  credit utilization, delinquency rate, payment-to-income, stability score
+- **Model comparison**: XGBoost vs LightGBM, evaluated on ROC-AUC, precision, recall, F1
+- **Class imbalance handling** via `scale_pos_weight` / `class_weight="balanced"`
+- **Explainability**: global SHAP summary plots + per-applicant waterfall explanations
+- **Streamlit dashboard**: score individual applicants in real time, view portfolio-level
+  risk distribution and feature importance
 
----
-
-## 📌 Overview
-
-Financial institutions must accurately estimate the probability that a borrower will default on a loan. Traditional scoring systems often behave as black boxes, making it difficult for risk officers to understand why an applicant was approved or rejected.
-
-**CreditScope** addresses this challenge by combining powerful gradient-boosting models with **SHAP Explainable AI**, enabling transparent and interpretable credit risk predictions.
-
-The project also includes an interactive **Streamlit dashboard** where underwriters can evaluate applicants individually and monitor portfolio-level risk.
-
----
-
-# 🚀 Features
-
-### 📊 Advanced Feature Engineering
-
-Generate meaningful financial indicators including:
-
-- Debt-to-Income Ratio (DTI)
-- Loan-to-Income Ratio
-- Credit Utilization
-- Delinquency Rate
-- Payment-to-Income Ratio
-- Financial Stability Score
-
----
-
-### 🤖 Machine Learning Models
-
-Compare multiple boosting algorithms:
-
-- XGBoost
-- LightGBM
-
-Evaluation Metrics:
-
-- ROC-AUC
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- Confusion Matrix
-
----
-
-### ⚖️ Class Imbalance Handling
-
-Supports:
-
-- `scale_pos_weight`
-- `class_weight="balanced"`
-
-Improves prediction performance for default cases.
-
----
-
-### 🔍 Explainable AI (SHAP)
-
-Provides both:
-
-- Global Feature Importance
-- Individual Applicant Waterfall Explanation
-
-Risk officers can understand exactly **why** a prediction was made.
-
----
-
-### 📈 Interactive Streamlit Dashboard
-
-Dashboard includes:
-
-✅ Real-time applicant scoring
-
-✅ Risk probability prediction
-
-✅ SHAP explanations
-
-✅ Portfolio risk distribution
-
-✅ Feature importance visualization
-
----
-
-# 📂 Project Structure
-
+## Project Structure
 ```
 CreditScope/
-│
 ├── data/
-│   ├── generate_data.py
-│   └── raw_loans.csv              # Optional real dataset
-│
+│   └── generate_data.py       # synthetic loan dataset (swap for real data — see below)
 ├── src/
-│   ├── feature_engineering.py
-│   ├── train_model.py
-│   └── shap_explain.py
-│
+│   ├── feature_engineering.py # financial ratio + categorical encoding
+│   ├── train_model.py         # XGBoost/LightGBM training + evaluation
+│   └── shap_explain.py        # global SHAP explainability
 ├── dashboard/
-│   └── app.py
-│
-├── models/
-│   ├── trained_model.pkl
-│   ├── metrics.json
-│   ├── shap_summary.png
-│   └── plots/
-│
+│   └── app.py                 # Streamlit risk-officer dashboard
+├── models/                    # saved model, metrics, plots (generated)
 ├── requirements.txt
 └── README.md
 ```
 
----
-
-# ⚙️ Installation
-
-Clone the repository
-
+## Quickstart
 ```bash
+# 1. Clone and set up environment
 git clone https://github.com/<your-username>/CreditScope.git
-
 cd CreditScope
-```
-
-Create virtual environment
-
-**Windows**
-
-```bash
-python -m venv venv
-
-venv\Scripts\activate
-```
-
-**Linux / Mac**
-
-```bash
-python3 -m venv venv
-
-source venv/bin/activate
-```
-
-Install dependencies
-
-```bash
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-```
 
----
-
-# ▶️ Run the Project
-
-### Step 1 — Generate Dataset
-
-```bash
+# 2. Generate data → engineer features → train → explain
 python data/generate_data.py
-```
-
----
-
-### Step 2 — Feature Engineering
-
-```bash
 python src/feature_engineering.py
-```
-
----
-
-### Step 3 — Train Model
-
-```bash
 python src/train_model.py
-```
-
----
-
-### Step 4 — Generate SHAP Explanations
-
-```bash
 python src/shap_explain.py
-```
 
----
-
-### Step 5 — Launch Dashboard
-
-```bash
+# 3. Launch the dashboard
 streamlit run dashboard/app.py
 ```
 
----
+## Using a Real Dataset
+This repo ships with a synthetic data generator so the pipeline runs immediately.
+For a portfolio-ready version, swap in a real dataset:
+- [HMEQ Home Equity dataset](https://www.kaggle.com/datasets/ajay1735/hmeq-data)
+- [LendingClub Loan Data](https://www.kaggle.com/datasets/wordsforthewise/lending-club)
+- [German Credit Data (UCI)](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data)
 
-# 📊 Sample Model Performance
+Just place the CSV at `data/raw_loans.csv` with a binary `default` target column, then
+run `feature_engineering.py` onward — the column names in `feature_engineering.py` will
+need to match your source columns.
 
-| Model | ROC-AUC | Precision | Recall | F1 Score |
-|---------|---------|-----------|---------|-----------|
-| XGBoost | 0.744 | 0.394 | 0.561 | 0.463 |
-| LightGBM | 0.750 | 0.378 | 0.580 | 0.457 |
+## Results (on synthetic data)
+Run `train_model.py` to regenerate — typical output:
 
-> Results shown are obtained using the included synthetic dataset.
+| Model     | ROC-AUC | Precision | Recall | F1   |
+|-----------|---------|-----------|--------|------|
+| XGBoost   | 0.744   | 0.394     | 0.561  | 0.463|
+| LightGBM  | 0.750   | 0.378     | 0.580  | 0.457|
 
-Real-world banking datasets generally achieve significantly better performance after proper feature engineering and hyperparameter tuning.
+*(Measured on the synthetic dataset shipped with this repo — real credit data typically
+pushes ROC-AUC higher, e.g. 0.80–0.90, once real historical signal is present. Re-run
+`train_model.py` after swapping in a real dataset and update this table.)*
 
----
+## Resume Bullet Points (customize the metrics after your own run)
+- Engineered financial-ratio features (DTI, loan-to-income, credit utilization) and
+  trained XGBoost/LightGBM classifiers to predict loan default, achieving ~0.75 ROC-AUC
+  on a held-out test set (higher on real-world credit data).
+- Applied SHAP for model explainability, surfacing top default drivers (debt-to-income,
+  credit score, delinquency history) for underwriter-facing transparency.
+- Built an interactive Streamlit dashboard enabling risk officers to score applicants
+  in real time with per-decision SHAP waterfall explanations.
+- Addressed class imbalance in the target variable using weighted loss functions,
+  improving recall on the minority (default) class.
 
-# 📈 Dashboard Preview
+## Tech Stack
+Python · XGBoost · LightGBM · SHAP · Scikit-learn · Pandas · NumPy · Streamlit · Matplotlib
 
-The Streamlit application provides:
-
-- Applicant Risk Prediction
-- Default Probability
-- SHAP Waterfall Plot
-- Portfolio Risk Distribution
-- Feature Importance
-- Prediction Confidence
-
----
-
-# 📊 Explainability
-
-Unlike traditional credit scoring systems, CreditScope provides transparent predictions using **SHAP (SHapley Additive Explanations).**
-
-Users can:
-
-- Understand global model behavior
-- Analyze individual predictions
-- Identify the most influential financial factors
-- Improve trust in automated decisions
-
----
-
-# 📁 Using Your Own Dataset
-
-The repository includes a synthetic data generator for quick experimentation.
-
-To use a real credit dataset:
-
-1. Download any public credit dataset.
-2. Place it inside
-
-```
-data/raw_loans.csv
-```
-
-3. Ensure there is a binary target column named:
-
-```
-default
-```
-
-4. Update column mappings inside:
-
-```
-src/feature_engineering.py
-```
-
-5. Retrain the model.
-
----
-
-# 📚 Recommended Public Datasets
-
-- LendingClub Loan Dataset
-- HMEQ Home Equity Dataset
-- German Credit Dataset (UCI)
-- Home Credit Default Risk
+## License
+MIT

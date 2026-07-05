@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+*.pkl
+models/*.png
+data/raw_loans.csv
+data/processed_loans.csv
+.streamlit/
